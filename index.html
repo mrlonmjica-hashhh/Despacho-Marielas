@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Marielas - Control de Entregas</title>
+    <!-- Librería del Mapa (Gratis y Libre) -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <style>
+        body { margin: 0; padding: 0; font-family: Arial, sans-serif; }
+        #map { height: 100vh; width: 100vw; }
+        .popup-container { font-size: 14px; padding: 5px; }
+        .popup-title { font-weight: bold; font-size: 16px; margin-bottom: 5px; color: #333; }
+        .btn-action {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 8px 12px;
+            margin-top: 8px;
+            color: white;
+            text-decoration: none;
+            border-radius: 5px;
+            font-weight: bold;
+            text-align: center;
+        }
+        .btn-call { background-color: #007bff; } /* Azul interactivo */
+        .btn-wa { background-color: #25d366; }   /* Verde WhatsApp */
+        .btn-gps { background-color: #ff5722; }  /* Naranja GPS */
+    </style>
+</head>
+<body>
+
+    <div id="map"></div>
+
+    <script>
+        // 1. Centrar el mapa automáticamente en Barquisimeto
+        var map = L.map('map').setView([10.0675, -69.3492], 14);
+
+        // Cargar el diseño del mapa urbano gratis
+        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+            attribution: '© OpenStreetMap contributors'
+        }).addTo(map);
+
+        // =========================================================================
+        // 2. LA BASE DE DATOS (Aquí es donde configuras tus entregas desde la PC)
+        // Puedes borrar estos de ejemplo y meter los tuyos siguiendo el mismo formato.
+        // =========================================================================
+        var entregas = [
+            {
+                nombre: "Karlismar - Entrega 1",
+                telefono: "+584120324332",
+                nota: "Entregar vestido azul. Cobrar delivery.",
+                latitud: 10.06757,
+                longitud: -69.31325
+            },
+            {
+                nombre: "Karla - Entrega 2",
+                telefono: "+584244326559",
+                nota: "Llamar al llegar a la garita.",
+                latitud: 10.05086,
+                longitud: -69.34927
+            }
+        ];
+        // =========================================================================
+
+        // 3. Renderizar los pines en el mapa con sus botones interactivos reales
+        entregas.forEach(function(cliente) {
+            // Limpiar el número para los enlaces de llamada y WhatsApp
+            var numLimpio = cliente.telefono.replace(/\s+/g, '');
+
+            // Crear el contenido del cuadro flotante (Popup)
+            var contenidoPopup = `
+                <div class="popup-container">
+                    <div class="popup-title">${cliente.nombre}</div>
+                    <div><strong>Nota:</strong> ${cliente.nota}</div>
+                    
+                    <!-- BOTÓN AZUL DE LLAMADA NATIVA -->
+                    <a href="tel:${numLimpio}" class="btn-action btn-call">📞 Llamar Directo</a>
+                    
+                    <!-- BOTÓN VERDE DE WHATSAPP -->
+                    <a href="https://wa.me/${numLimpio.replace('+', '')}" target="_blank" class="btn-action btn-wa">💬 Enviar WhatsApp</a>
+                    
+                    <!-- BOTÓN DE GPS (Abre Google Maps en modo navegación) -->
+                    <a href="https://www.google.com/maps/dir/?api=1&destination=${cliente.latitud},${cliente.longitud}" target="_blank" class="btn-action btn-gps">🧭 Iniciar GPS</a>
+                </div>
+            `;
+
+            // Dibujar el pin en el mapa
+            L.marker([cliente.latitud, cliente.longitud]).addTo(map)
+                .bindPopup(contenidoPopup);
+        });
+    </script>
+</body>
+</html>
